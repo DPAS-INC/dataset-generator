@@ -1713,7 +1713,7 @@ public class Form extends javax.swing.JFrame {
 
                         },
                         new String[] {
-                                    "Name", "Description", "Noise", "MV Lag", "Max", "Min", "Sin Period",
+                                    "Name", "Description", "Noise", "MV Lag", "Min", "Max", "Sin Period",
                                     "Sin Amplitude", "Order"
                         }));
             inputTable.setGridColor(new java.awt.Color(0, 0, 0));
@@ -1827,7 +1827,7 @@ public class Form extends javax.swing.JFrame {
                                                                                                                                                                                     .addComponent(
                                                                                                                                                                                                 sinePeriodLabel)
                                                                                                                                                                                     .addComponent(
-                                                                                                                                                                                                inputMaxLabel))
+                                                                                                                                                                                                inputMinLabel))
                                                                                                                                                                         .addPreferredGap(
                                                                                                                                                                                     javax.swing.LayoutStyle.ComponentPlacement.RELATED)))))
                                                                                                 .addGroup(inputConfigLayout
@@ -1849,7 +1849,7 @@ public class Form extends javax.swing.JFrame {
                                                                                                             .addGroup(inputConfigLayout
                                                                                                                         .createSequentialGroup()
                                                                                                                         .addComponent(
-                                                                                                                                    inputMaxField,
+                                                                                                                                    inputMinField,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                                     91,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -1858,7 +1858,7 @@ public class Form extends javax.swing.JFrame {
                                                                                                                                     javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                                                                     Short.MAX_VALUE)
                                                                                                                         .addComponent(
-                                                                                                                                    inputMinLabel))
+                                                                                                                                    inputMaxLabel))
                                                                                                             .addGroup(inputConfigLayout
                                                                                                                         .createSequentialGroup()
                                                                                                                         .addGroup(inputConfigLayout
@@ -1909,7 +1909,7 @@ public class Form extends javax.swing.JFrame {
                                                                                                                         91,
                                                                                                                         javax.swing.GroupLayout.PREFERRED_SIZE)
                                                                                                             .addComponent(
-                                                                                                                        inputMinField,
+                                                                                                                        inputMaxField,
                                                                                                                         javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                         91,
                                                                                                                         javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -2037,16 +2037,16 @@ public class Form extends javax.swing.JFrame {
                                                                         .addGroup(inputConfigLayout
                                                                                     .createParallelGroup(
                                                                                                 javax.swing.GroupLayout.Alignment.BASELINE)
-                                                                                    .addComponent(inputMaxField,
-                                                                                                javax.swing.GroupLayout.PREFERRED_SIZE,
-                                                                                                javax.swing.GroupLayout.DEFAULT_SIZE,
-                                                                                                javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                                                    .addComponent(inputMaxLabel)
                                                                                     .addComponent(inputMinField,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                 javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                                                    .addComponent(inputMinLabel))
+                                                                                    .addComponent(inputMinLabel)
+                                                                                    .addComponent(inputMaxField,
+                                                                                                javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                                                javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                                                                javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                                                    .addComponent(inputMaxLabel))
                                                                         .addGap(18, 18, 18)
                                                                         .addGroup(inputConfigLayout
                                                                                     .createParallelGroup(
@@ -2273,7 +2273,7 @@ public class Form extends javax.swing.JFrame {
 
                         },
                         new String[] {
-                                    "Name", "Description", "Noise", "Max", "Min"
+                                    "Name", "Description", "Noise", "Min", "Max"
                         }));
             stateTable.setGridColor(new java.awt.Color(0, 0, 0));
             stateTable.setRowHeight(21);
@@ -2380,7 +2380,7 @@ public class Form extends javax.swing.JFrame {
                                                                                                                                                 javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                                                                                 Short.MAX_VALUE)
                                                                                                                                     .addComponent(
-                                                                                                                                                stateMaxLabel)))
+                                                                                                                                                stateMinLabel)))
                                                                                                             .addPreferredGap(
                                                                                                                         javax.swing.LayoutStyle.ComponentPlacement.RELATED))
                                                                                                 .addGroup(javax.swing.GroupLayout.Alignment.TRAILING,
@@ -2388,11 +2388,11 @@ public class Form extends javax.swing.JFrame {
                                                                                                                         .createSequentialGroup()
                                                                                                                         .addContainerGap()
                                                                                                                         .addComponent(
-                                                                                                                                    stateMinLabel)
+                                                                                                                                    stateMaxLabel)
                                                                                                                         .addPreferredGap(
                                                                                                                                     javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                                                                                                         .addComponent(
-                                                                                                                                    stateMinField,
+                                                                                                                                    stateMaxField,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                                     91,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -2404,7 +2404,7 @@ public class Form extends javax.swing.JFrame {
                                                                                                 .addGroup(stateConfigLayout
                                                                                                             .createSequentialGroup()
                                                                                                             .addComponent(
-                                                                                                                        stateMaxField,
+                                                                                                                        stateMinField,
                                                                                                                         javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                         91,
                                                                                                                         javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -2515,27 +2515,28 @@ public class Form extends javax.swing.JFrame {
                                                                                                 .createParallelGroup(
                                                                                                             javax.swing.GroupLayout.Alignment.BASELINE)
                                                                                                 .addComponent(
-                                                                                                            stateMaxField,
+                                                                                                            stateMinField,
                                                                                                             javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                             javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                                             javax.swing.GroupLayout.PREFERRED_SIZE)
                                                                                                 .addComponent(
-                                                                                                            stateMaxLabel)))
+                                                                                                            stateMinLabel)))
                                                                         .addGap(18, 18, 18)
                                                                         .addGroup(stateConfigLayout
                                                                                     .createParallelGroup(
                                                                                                 javax.swing.GroupLayout.Alignment.BASELINE)
-                                                                                    .addComponent(stateMinField,
+                                                                                    .addComponent(stateMaxField,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                 javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                                                    .addComponent(stateMinLabel))))
+                                                                                    .addComponent(stateMaxLabel))))
                                                 .addGap(18, 18, 18)
                                                 .addComponent(stateMessageLabel, javax.swing.GroupLayout.PREFERRED_SIZE,
                                                             34,
                                                             javax.swing.GroupLayout.PREFERRED_SIZE)
                                                 .addContainerGap(50, Short.MAX_VALUE)));
 
+            configureStateConfigLayout();
             main.add(stateConfig, "card2");
 
             outputConfig.setBackground(new java.awt.Color(255, 255, 255));
@@ -2619,7 +2620,7 @@ public class Form extends javax.swing.JFrame {
 
                         },
                         new String[] {
-                                    "Name", "Description", "Noise", "Max", "Min"
+                                    "Name", "Description", "Noise", "Min", "Max"
                         }));
             outputTable.setRowHeight(21);
             outputTable.setSelectionBackground(new java.awt.Color(255, 255, 255));
@@ -2701,25 +2702,25 @@ public class Form extends javax.swing.JFrame {
                                                                                                             .addGroup(outputConfigLayout
                                                                                                                         .createSequentialGroup()
                                                                                                                         .addComponent(
-                                                                                                                                    outputMaxLabel,
+                                                                                                                                    outputMinLabel,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                                     32,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE)
                                                                                                                         .addPreferredGap(
                                                                                                                                     javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                                                                                                         .addComponent(
-                                                                                                                                    outputMaxField,
+                                                                                                                                    outputMinField,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                                     91,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE))
                                                                                                             .addGroup(outputConfigLayout
                                                                                                                         .createSequentialGroup()
                                                                                                                         .addComponent(
-                                                                                                                                    outputMinLabel)
+                                                                                                                                    outputMaxLabel)
                                                                                                                         .addPreferredGap(
                                                                                                                                     javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                                                                                                         .addComponent(
-                                                                                                                                    outputMinField,
+                                                                                                                                    outputMaxField,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                                     91,
                                                                                                                                     javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -2800,11 +2801,11 @@ public class Form extends javax.swing.JFrame {
                                                                                                 javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE)
                                                                                     .addComponent(outputNameLabel)
-                                                                                    .addComponent(outputMaxField,
+                                                                                    .addComponent(outputMinField,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                 javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                                                    .addComponent(outputMaxLabel))
+                                                                                    .addComponent(outputMinLabel))
                                                                         .addGap(11, 11, 11))
                                                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING,
                                                                         outputConfigLayout
@@ -2834,11 +2835,11 @@ public class Form extends javax.swing.JFrame {
                                                             .addComponent(outputClearButton,
                                                                         javax.swing.GroupLayout.PREFERRED_SIZE, 39,
                                                                         javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                            .addComponent(outputMinField,
+                                                            .addComponent(outputMaxField,
                                                                         javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                         javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                         javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                            .addComponent(outputMinLabel)
+                                                            .addComponent(outputMaxLabel)
                                                             .addComponent(outputDescLabel)
                                                             .addComponent(outputDescField,
                                                                         javax.swing.GroupLayout.PREFERRED_SIZE,
@@ -2861,6 +2862,7 @@ public class Form extends javax.swing.JFrame {
                                                                         .addComponent(outputNoiseLabel)))
                                                 .addContainerGap(163, Short.MAX_VALUE)));
 
+            configureOutputConfigLayout();
             main.add(outputConfig, "card2");
 
             labConfig.setBackground(new java.awt.Color(255, 255, 255));
@@ -3052,7 +3054,7 @@ public class Form extends javax.swing.JFrame {
                         // Fire editing stopped immediately, then open the dialog
                         javax.swing.SwingUtilities.invokeLater(() -> {
                               fireEditingStopped();
-                              openShapeEditorForRow(row);
+                              javax.swing.SwingUtilities.invokeLater(() -> openShapeEditorForRow(row));
                         });
                         // Return a button so something sensible is shown briefly
                         javax.swing.JButton btn = new javax.swing.JButton("View");
@@ -3660,6 +3662,131 @@ public class Form extends javax.swing.JFrame {
 
       // The following methods adjust the UI
 
+      /*
+       * Places the State Configuration range fields in the same horizontal
+       * Min-then-Max arrangement used by Input Configuration.
+       */
+      private void configureStateConfigLayout() {
+            configureRangeConfigLayout(stateConfig, stateTitleLabel, stateScroll,
+                        stateNameLabel, stateNameField,
+                        stateDescriptionLabel, stateDescBox,
+                        stateNoiseLabel, stateNoiseField,
+                        stateMinLabel, stateMinField,
+                        stateMaxLabel, stateMaxField,
+                        stateAddButton, stateDeleteButton,
+                        stateSubmitButton, stateClearButton,
+                        stateMessageLabel);
+      }
+
+      /*
+       * Places the Output Configuration range fields in the same horizontal
+       * Min-then-Max arrangement used by Input Configuration.
+       */
+      private void configureOutputConfigLayout() {
+            configureRangeConfigLayout(outputConfig, outputTitleLabel, outputScroll,
+                        outputNameLabel, outputNameField,
+                        outputDescLabel, outputDescField,
+                        outputNoiseLabel, outputNoiseField,
+                        outputMinLabel, outputMinField,
+                        outputMaxLabel, outputMaxField,
+                        outputAddButton, outputDeleteButton,
+                        outputSubmitButton, outputClearButton,
+                        outputMessageLabel);
+      }
+
+      private void configureRangeConfigLayout(JPanel configPanel, java.awt.Component title,
+                  java.awt.Component tableScroll, java.awt.Component nameLabel, java.awt.Component nameField,
+                  java.awt.Component descriptionLabel, java.awt.Component descriptionField,
+                  java.awt.Component noiseLabel, java.awt.Component noiseField,
+                  java.awt.Component minLabel, java.awt.Component minField,
+                  java.awt.Component maxLabel, java.awt.Component maxField,
+                  java.awt.Component addButton, java.awt.Component deleteButton,
+                  java.awt.Component submitButton, java.awt.Component clearButton,
+                  java.awt.Component messageLabel) {
+            configPanel.removeAll();
+            configPanel.setLayout(new java.awt.GridBagLayout());
+
+            java.awt.GridBagConstraints pageConstraints = new java.awt.GridBagConstraints();
+            pageConstraints.gridx = 0;
+            pageConstraints.gridy = 0;
+            pageConstraints.weightx = 1.0;
+            pageConstraints.anchor = java.awt.GridBagConstraints.CENTER;
+            pageConstraints.insets = new java.awt.Insets(8, 10, 38, 10);
+            configPanel.add(title, pageConstraints);
+
+            pageConstraints.gridy = 1;
+            pageConstraints.weighty = 0.62;
+            pageConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            pageConstraints.insets = new java.awt.Insets(0, 43, 34, 43);
+            configPanel.add(tableScroll, pageConstraints);
+
+            JPanel fieldsPanel = new JPanel(new java.awt.GridBagLayout());
+            fieldsPanel.setOpaque(false);
+
+            addRangeFormComponent(fieldsPanel, nameLabel, 0, 0, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.EAST);
+            addRangeFormComponent(fieldsPanel, nameField, 1, 0, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.WEST);
+            addRangeFormComponent(fieldsPanel, descriptionLabel, 2, 0, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.EAST);
+            addRangeFormComponent(fieldsPanel, descriptionField, 3, 0, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.WEST);
+
+            addRangeFormComponent(fieldsPanel, noiseLabel, 0, 1, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.EAST);
+            addRangeFormComponent(fieldsPanel, noiseField, 1, 1, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.WEST);
+
+            addRangeFormComponent(fieldsPanel, minLabel, 0, 2, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.EAST);
+            addRangeFormComponent(fieldsPanel, minField, 1, 2, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.WEST);
+            addRangeFormComponent(fieldsPanel, maxLabel, 2, 2, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.EAST);
+            addRangeFormComponent(fieldsPanel, maxField, 3, 2, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.WEST);
+
+            addRangeFormComponent(fieldsPanel, addButton, 4, 1, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.CENTER);
+            addRangeFormComponent(fieldsPanel, deleteButton, 5, 1, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.CENTER);
+            addRangeFormComponent(fieldsPanel, submitButton, 4, 2, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.CENTER);
+            addRangeFormComponent(fieldsPanel, clearButton, 5, 2, 0.0,
+                        java.awt.GridBagConstraints.NONE, java.awt.GridBagConstraints.CENTER);
+
+            java.awt.GridBagConstraints messageConstraints = new java.awt.GridBagConstraints();
+            messageConstraints.gridx = 4;
+            messageConstraints.gridy = 3;
+            messageConstraints.gridwidth = 2;
+            messageConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+            messageConstraints.insets = new java.awt.Insets(6, 8, 0, 8);
+            fieldsPanel.add(messageLabel, messageConstraints);
+
+            pageConstraints.gridy = 2;
+            pageConstraints.weighty = 0.38;
+            pageConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+            pageConstraints.anchor = java.awt.GridBagConstraints.NORTH;
+            pageConstraints.insets = new java.awt.Insets(0, 125, 30, 70);
+            configPanel.add(fieldsPanel, pageConstraints);
+      }
+
+      private void addRangeFormComponent(JPanel panel, java.awt.Component component, int x, int y,
+                  double weightx, int fill, int anchor) {
+            if (component instanceof javax.swing.JTextField) {
+                  java.awt.Dimension preferredSize = component.getPreferredSize();
+                  component.setPreferredSize(new java.awt.Dimension(91, preferredSize.height));
+            }
+            java.awt.GridBagConstraints constraints = new java.awt.GridBagConstraints();
+            constraints.gridx = x;
+            constraints.gridy = y;
+            constraints.weightx = weightx;
+            constraints.fill = fill;
+            constraints.anchor = anchor;
+            constraints.insets = new java.awt.Insets(8, 8, 8, 8);
+            panel.add(component, constraints);
+      }
+
       // dialog: Method that displays a dialog box showing a given text with a given
       // title name
       private void dialog(String text, String name) {
@@ -3996,17 +4123,28 @@ public class Form extends javax.swing.JFrame {
             folderChooser.setDialogTitle("Select Config Folder");
             folderChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             folderChooser.setAcceptAllFileFilterUsed(false);
+            try {
+                  folderChooser.setCurrentDirectory(ConfigurationSaver.applicationConfigDirectory());
+            } catch (IOException e) {
+                  loadMessageLabel.setText(e.getMessage());
+                  return;
+            }
             int result = folderChooser.showOpenDialog(this);
             if (result == JFileChooser.APPROVE_OPTION) {
                   File selectedFolder = folderChooser.getSelectedFile();
                   // Extract only the folder name.
-                  File configDir = new File("config").getAbsoluteFile();
-                  Path configPath = configDir.toPath();
-                  Path selectedPath = selectedFolder.toPath();
+                  Path configPath;
+                  Path selectedPath;
                   String folderName;
                   try {
+                        configPath = ConfigurationSaver.applicationConfigDirectory().toPath();
+                        selectedPath = selectedFolder.getCanonicalFile().toPath();
+                        if (!configPath.equals(selectedPath.getParent())) {
+                              loadMessageLabel.setText("Folder must be directly inside 'config'");
+                              return;
+                        }
                         folderName = configPath.relativize(selectedPath).toString();
-                  } catch (IllegalArgumentException e) {
+                  } catch (IOException | IllegalArgumentException e) {
                         loadMessageLabel.setText("Folder must be inside 'config'");
                         return;
                   }
@@ -4051,23 +4189,19 @@ public class Form extends javax.swing.JFrame {
                   valPrinted = true;
                   loadStatusLabel.setVisible(true);
                   loadStatusLabel.setText("Preparing data, please wait...");
-                  // Process variables are written to the fields
-                  dateField.setText(tempProcess.get(1, 2));
-                  processField.setText(String.valueOf((int) Double.parseDouble(tempProcess.get(2, 2))));
-                  qcsField.setText(String.valueOf((int) Double.parseDouble(tempProcess.get(3, 2))));
-                  labField.setText(String.valueOf((int) Double.parseDouble(tempProcess.get(4, 2))));
-                  pulpField.setText(String.valueOf((int) Double.parseDouble(tempProcess.get(5, 2))));
-                  settleField.setText(String.valueOf((int) Double.parseDouble(tempProcess.get(6, 2))));
-                  ucField.setText(String.valueOf((int) Double.parseDouble(tempProcess.get(7, 2))));
-                  isolatedField.setText(String.valueOf((int) Double.parseDouble(tempProcess.get(8, 2))));
-                  if (tempProcess.get(9, 2) != null) {
-                        labOffsetField.setText(String.valueOf((int) Double.parseDouble(tempProcess.get(9, 2))));
-                  } else {
-                        labOffsetField.setText("0");
-                  }
-                  trimField.setText(tempProcess.get(10, 2));
-                  drawField.setText(tempProcess.get(11, 2));
-
+                  // Process variables are resolved by header rather than row position. This
+                  // accepts legacy files, ignores old application-specific Trim/Draw rows,
+                  // and defaults generic settings that did not exist in older configurations.
+                  ProcessConfiguration.Values processConfig = ProcessConfiguration.read(tempProcess);
+                  dateField.setText(processConfig.startDate());
+                  processField.setText(wholeNumber(processConfig.processPeriod()));
+                  qcsField.setText(wholeNumber(processConfig.analyzer1Period()));
+                  labField.setText(wholeNumber(processConfig.labPeriod()));
+                  pulpField.setText(wholeNumber(processConfig.analyzer2Period()));
+                  settleField.setText(wholeNumber(processConfig.settleTime()));
+                  ucField.setText(wholeNumber(processConfig.uncoupledMoves()));
+                  isolatedField.setText(wholeNumber(processConfig.isolatedMoves()));
+                  labOffsetField.setText(wholeNumber(processConfig.labOffset()));
                   // Data is placed into UI tables and dropdown boxes
                   for (int i = 2; i <= tempDesc.columnKeySet().size(); i++) {
                         insert(processDescModel,
@@ -4078,7 +4212,7 @@ public class Form extends javax.swing.JFrame {
                         orderCount++;
                         inOrderBox.addItem(orderCount + "");
                         insert(inModel, new Object[] { tempInput.get(1, i), tempInput.get(2, i),
-                                    tempInput.get(6, i), tempInput.get(7, i), tempInput.get(8, i), tempInput.get(9, i),
+                                    tempInput.get(6, i), tempInput.get(7, i), tempInput.get(9, i), tempInput.get(8, i),
                                     tempInput.get(10, i),
                                     tempInput.get(11, i), tempInput.get(12, i) });
 
@@ -4106,12 +4240,12 @@ public class Form extends javax.swing.JFrame {
                   }
                   for (int i = 2; i <= tempState.columnKeySet().size(); i++) {
                         insert(stateModel, new Object[] { tempState.get(1, i), tempState.get(2, i),
-                                    tempState.get(6, i), tempState.get(7, i), tempState.get(8, i) });
+                                    tempState.get(6, i), tempState.get(8, i), tempState.get(7, i) });
                   }
                   for (int i = 2; i <= tempOutput.columnKeySet().size(); i++) {
                         insert(outModel,
                                     new Object[] { tempOutput.get(1, i), tempOutput.get(2, i), tempOutput.get(3, i),
-                                                tempOutput.get(4, i), tempOutput.get(5, i) });
+                                                tempOutput.get(5, i), tempOutput.get(4, i) });
                   }
                   output = tempOutput;
                   // Lab output tables require specific preparation
@@ -4191,6 +4325,10 @@ public class Form extends javax.swing.JFrame {
             }
       }
 
+      private String wholeNumber(double value) {
+            return String.valueOf((int) value);
+      }
+
       // resolveLoadFolder: Method for resolving the folder entered in the load field
       // into a concrete directory on disk. Should fix the trim errors.
       private File resolveLoadFolder() throws IOException {
@@ -4199,16 +4337,13 @@ public class Form extends javax.swing.JFrame {
                   throw new IOException("Load folder is empty");
             }
 
-            List<File> candidates = new ArrayList<>();
-            File typedPath = new File(folderText);
-            candidates.add(typedPath);
-            candidates.add(new File("config", folderText));
-
-            for (File candidate : candidates) {
-                  File canonical = candidate.getCanonicalFile();
-                  if (canonical.exists() && canonical.isDirectory()) {
-                        return canonical;
-                  }
+            File configDirectory = ConfigurationSaver.applicationConfigDirectory();
+            File candidate = new File(configDirectory, folderText).getCanonicalFile();
+            if (!configDirectory.equals(candidate.getParentFile())) {
+                  throw new IOException("Folder must be directly inside 'config'");
+            }
+            if (candidate.exists() && candidate.isDirectory()) {
+                  return candidate;
             }
 
             throw new IOException("Folder does not exist: " + folderText);
@@ -4578,11 +4713,12 @@ public class Form extends javax.swing.JFrame {
        */
       private void processDescSubmitButtonActionPerformed() {
             processDescMessageLabel.setVisible(true);
-	        // Apply defaults before validating table entries.
-	        applyDefaultNames(processDescModel);
-	        applyTableDefault(processDescModel, 1, "0");
-	        applyTableDefault(processDescModel, 2, "0");
-	        applyTableDefault(processDescModel, 3, "0");
+            processDescMessageLabel.setForeground(Color.BLACK);
+            // Apply defaults before validating table entries.
+            applyDefaultNames(processDescModel);
+            applyTableDefault(processDescModel, 1, "0");
+            applyTableDefault(processDescModel, 2, "0");
+            applyTableDefault(processDescModel, 3, "0");
             int row = processDescModel.getRowCount();
             boolean multiple = true;
             // The deadtime column values (converted into hours) must be a multiple of the
@@ -4623,6 +4759,31 @@ public class Form extends javax.swing.JFrame {
                   /* 2/23/26 PJD set "true" since this is process description" */
                   processDescSet = true;
                   processDescDirty = false;
+
+                  List<String> insufficientDynamics = new ArrayList<>();
+                  for (int i = 0; i < row; i++) {
+                        double deadtimeMinutes = Double.parseDouble(processDescModel.getValueAt(i, 1).toString().trim());
+                        double lag1Minutes = Double.parseDouble(processDescModel.getValueAt(i, 2).toString().trim());
+                        double lag2Minutes = Double.parseDouble(processDescModel.getValueAt(i, 3).toString().trim());
+                        if (ProcessDynamicsValidator.isShorterThanProcessPeriod(deadtimeMinutes, lag1Minutes,
+                                    lag2Minutes, process)) {
+                              double durationSeconds = ProcessDynamicsValidator.cumulativeDurationSeconds(
+                                          deadtimeMinutes, lag1Minutes, lag2Minutes);
+                              String name = processDescModel.getValueAt(i, 0).toString().trim();
+                              insufficientDynamics.add(String.format("%s (%.1f sec)", name, durationSeconds));
+                        }
+                  }
+
+                  if (!insufficientDynamics.isEmpty()) {
+                        processDescMessageLabel.setForeground(new Color(180, 95, 0));
+                        processDescMessageLabel.setText("Submitted with warning: dynamics are shorter than Process Period");
+                        String message = "Cumulative dynamics are shorter than the Process Period ("
+                                    + String.format("%.1f sec", process) + ") for:\n\n- "
+                                    + String.join("\n- ", insufficientDynamics)
+                                    + "\n\nIncrease the deadtime and/or lag values before generating the dataset.";
+                        JOptionPane.showMessageDialog(main, message, "Process Dynamics Warning",
+                                    JOptionPane.WARNING_MESSAGE);
+                  }
             }
       }
 
@@ -4677,8 +4838,8 @@ public class Form extends javax.swing.JFrame {
             orderCount++;
             inOrderBox.addItem(orderCount + "");
             insert(inModel, new Object[] { inputNameField.getText(), descBox.getSelectedItem().toString(),
-                        inputNoiseField.getText(), inputMvLagField.getText(), inputMaxField.getText(),
-                        inputMinField.getText(),
+                        inputNoiseField.getText(), inputMvLagField.getText(), inputMinField.getText(),
+                        inputMaxField.getText(),
                         sinePeriodField.getText(), sineAmpField.getText(), inOrderBox.getItemAt(orderCount - 1) });
       }
 
@@ -4762,7 +4923,7 @@ public class Form extends javax.swing.JFrame {
                   inputMessageLabel.setText("No entries added");
             } else if (!ordered) {
                   inputMessageLabel.setText("Order values must be uniquely ordered");
-            } else if (!checkRange(inModel, 4, 5)) {
+            } else if (!checkRange(inModel, 5, 4)) {
                   inputMessageLabel.setText("Max values must be larger than Min values");
             } else if (!sine) {
                   inputMessageLabel.setText("Sin Period must be larger than Process Period");
@@ -4783,8 +4944,8 @@ public class Form extends javax.swing.JFrame {
                         }
                         input.put(6, i + 2, inModel.getValueAt(i, 2).toString().trim());
                         input.put(7, i + 2, inModel.getValueAt(i, 3).toString().trim());
-                        input.put(8, i + 2, inModel.getValueAt(i, 4).toString().trim());
-                        input.put(9, i + 2, inModel.getValueAt(i, 5).toString().trim());
+                        input.put(8, i + 2, inModel.getValueAt(i, 5).toString().trim());
+                        input.put(9, i + 2, inModel.getValueAt(i, 4).toString().trim());
                         input.put(10, i + 2, inModel.getValueAt(i, 6).toString().trim());
                         input.put(11, i + 2, inModel.getValueAt(i, 7).toString().trim());
                         input.put(12, i + 2, inModel.getValueAt(i, 8).toString().trim());
@@ -4952,7 +5113,7 @@ public class Form extends javax.swing.JFrame {
        */
       private void stateAddButtonActionPerformed() {
             insert(stateModel, new Object[] { stateNameField.getText(), stateDescBox.getSelectedItem().toString(),
-                        stateNoiseField.getText(), stateMaxField.getText(), stateMinField.getText() });
+                        stateNoiseField.getText(), stateMinField.getText(), stateMaxField.getText() });
       }
 
       /*
@@ -4993,7 +5154,7 @@ public class Form extends javax.swing.JFrame {
                   stateMessageLabel.setText("No entries added");
             } else if (!checkDuplicates(stateModel)) {
                   stateMessageLabel.setText("Names must be unique");
-            } else if (!checkRange(stateModel, 3, 4)) {
+            } else if (!checkRange(stateModel, 4, 3)) {
                   stateMessageLabel.setText("Max values must be larger than Min values");
             } else {
                   state.clear();
@@ -5008,8 +5169,8 @@ public class Form extends javax.swing.JFrame {
                               }
                         }
                         state.put(6, i + 2, stateModel.getValueAt(i, 2).toString().trim());
-                        state.put(7, i + 2, stateModel.getValueAt(i, 3).toString().trim());
-                        state.put(8, i + 2, stateModel.getValueAt(i, 4).toString().trim());
+                        state.put(7, i + 2, stateModel.getValueAt(i, 4).toString().trim());
+                        state.put(8, i + 2, stateModel.getValueAt(i, 3).toString().trim());
                   }
                   // Below data labels form part of the DG-4 requirement (from Appendix D -
                   // Requirements of the Project Report)
@@ -5071,7 +5232,7 @@ public class Form extends javax.swing.JFrame {
       private void outputAddButtonActionPerformed() {
             insert(outModel,
                         new Object[] { outputNameField.getText(), outputDescField.getText(), outputNoiseField.getText(),
-                                    outputMaxField.getText(), outputMinField.getText() });
+                                    outputMinField.getText(), outputMaxField.getText() });
       }
 
       /*
@@ -5095,7 +5256,7 @@ public class Form extends javax.swing.JFrame {
                   outputMessageLabel.setText("No entries added");
             } else if (!checkDuplicates(outModel)) {
                   outputMessageLabel.setText("Names must be unique");
-            } else if (!checkRange(outModel, 3, 4)) {
+            } else if (!checkRange(outModel, 4, 3)) {
                   outputMessageLabel.setText("Max values must be larger than Min values");
             } else {
                   if (!loaded) {
@@ -5104,8 +5265,8 @@ public class Form extends javax.swing.JFrame {
                               output.put(1, i + 2, outModel.getValueAt(i, 0).toString().trim());
                               output.put(2, i + 2, outModel.getValueAt(i, 1).toString().trim());
                               output.put(3, i + 2, outModel.getValueAt(i, 2).toString().trim());
-                              output.put(4, i + 2, outModel.getValueAt(i, 3).toString().trim());
-                              output.put(5, i + 2, outModel.getValueAt(i, 4).toString().trim());
+                              output.put(4, i + 2, outModel.getValueAt(i, 4).toString().trim());
+                              output.put(5, i + 2, outModel.getValueAt(i, 3).toString().trim());
                         }
                         setOutput();
                   } else
@@ -5796,34 +5957,21 @@ public class Form extends javax.swing.JFrame {
        * Method shell (not body) was auto-generated from the GUI builder
        */
       private void downloadFolderButtonActionPerformed() {
-            // Creates the folder that the user entered (relative to the process working
-            // directory)
             try {
                   String folderName = downloadField.getText().trim();
-                  if (folderName.isEmpty()) {
-                        infoLabel.setText("Please enter a folder name");
-                        return;
-                  }
-                  File file = new File(folderName);
-                  if (!file.exists()) {
-                        if (!file.mkdirs()) {
-                              infoLabel.setText("Could not create folder");
-                              return;
-                        }
-                        download();
-                  } else
-                        infoLabel.setText("Folder already exists");
+                  File configurationDirectory = ConfigurationSaver.createConfigurationDirectory(
+                              ConfigurationSaver.applicationConfigDirectory(), folderName);
+                  download(configurationDirectory);
             } catch (Exception e) {
-                  infoLabel.setText("Folder name is not in a correct format");
+                  infoLabel.setText(e.getMessage());
             }
       }
 
       // download: Method for downloading configurations
-      private void download() {
+      private void download(File configurationDirectory) {
             try {
-                  ConfigurationSaver.save(new File(downloadField.getText().trim()), input, state, output, desc,
-                              labOutputs, processVariables, startDate, trimField.getText().trim(),
-                              drawField.getText().trim());
+                  ConfigurationSaver.save(configurationDirectory, input, state, output, desc,
+                              labOutputs, processVariables, startDate);
                   infoLabel.setText("Configurations saved successfully");
             } catch (Exception e) {
                   infoLabel.setText("Could not save configurations");
