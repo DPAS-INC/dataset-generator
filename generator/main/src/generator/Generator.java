@@ -77,6 +77,8 @@ public class Generator {
    int firstVal;
    // dynRow: The final row before dynamics are applied
    int dynRow;
+   // outputDirectory: Destination for temporary and completed datasets
+   private final File outputDirectory;
 
    // This constructor initialises all variables and applies some calculation from
    // the client's Excel tool (available on OneDrive) and some of the client's code
@@ -84,11 +86,19 @@ public class Generator {
    public Generator(Table<Integer, Integer, String> input, Table<Integer, Integer, String> output,
          LinkedHashMap<String, Table<Integer, Integer, String>> labOutputs,
          Table<Integer, Integer, String> state, HashMap<String, Double> process, String startDate) {
+      this(input, output, labOutputs, state, process, startDate, new File("data"));
+   }
+
+   Generator(Table<Integer, Integer, String> input, Table<Integer, Integer, String> output,
+         LinkedHashMap<String, Table<Integer, Integer, String>> labOutputs,
+         Table<Integer, Integer, String> state, HashMap<String, Double> process, String startDate,
+         File outputDirectory) {
       this.input = input;
       this.output = output;
       this.labOutputs = labOutputs;
       this.state = state;
       this.startDate = startDate;
+      this.outputDirectory = outputDirectory;
       data = TreeBasedTable.create();
       firstVal = 2;
       /*
@@ -254,14 +264,13 @@ public class Generator {
    private void write(boolean table, String name) {
 	   try {
 		  // Ensure the output directory exists before creating the CSV file
-	      File dataFolder = new File("data");
-	      if (!dataFolder.exists()) {
-	         dataFolder.mkdirs();
+	      if (!outputDirectory.exists()) {
+	         outputDirectory.mkdirs();
 	      }
 
 	      // Try-with-resources ensures both the writer and CSV printer are closed properly
 	      try (
-	         BufferedWriter writer = new BufferedWriter(new FileWriter("data/" + name + ".csv"));
+	         BufferedWriter writer = new BufferedWriter(new FileWriter(new File(outputDirectory, name + ".csv")));
 	         CSVPrinter printer = new CSVPrinter(writer, CSVFormat.DEFAULT)
 	      ) {
 	         if (!table) {
@@ -304,7 +313,7 @@ public class Generator {
           */
          // A File object was used instead of a String from the answer, the path was also
          // changed
-         File file = new File("data/data.csv");
+         File file = new File(outputDirectory, "data.csv");
          // The same list variable was used, but renamed by myself
          List<String[]> csv = new ArrayList<>();
          // The BufferedReader line was re-arranged

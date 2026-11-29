@@ -12,11 +12,78 @@ final class ConfigurationSaver {
       private ConfigurationSaver() {
       }
 
+      /** Finds the config folder beside the running application, independent of the launch directory. */
+      static File applicationConfigDirectory() throws IOException {
+            File codeLocation;
+            try {
+                  codeLocation = new File(ConfigurationSaver.class.getProtectionDomain().getCodeSource()
+                              .getLocation().toURI());
+            } catch (Exception e) {
+                  throw new IOException("Could not locate the application folder", e);
+            }
+            return findApplicationConfigDirectory(codeLocation, new File("."));
+      }
+
+      static File findApplicationConfigDirectory(File codeLocation, File workingDirectory) throws IOException {
+            File location = codeLocation.getCanonicalFile();
+            if (location.isFile()) {
+                  location = location.getParentFile();
+            }
+
+            // Covers IDE output (bin), Maven output (target/classes), and packaged JARs
+            // (target/dataset-generator.jar).
+            for (int level = 0; location != null && level < 4; level++) {
+                  File candidate = new File(location, "config");
+                  if (candidate.isDirectory()) {
+                        return candidate.getCanonicalFile();
+                  }
+                  location = location.getParentFile();
+            }
+
+            // Covers launching the source project from the repository root.
+            File repositoryConfig = new File(workingDirectory, "generator/main/config");
+            if (repositoryConfig.isDirectory()) {
+                  return repositoryConfig.getCanonicalFile();
+            }
+
+            return new File(workingDirectory, "config").getCanonicalFile();
+      }
+
+      /**
+       * Creates a named configuration folder directly beneath the application's
+       * config directory.
+       */
+      static File createConfigurationDirectory(File configDirectory, String configurationName) throws IOException {
+            if (configurationName == null || configurationName.isBlank()) {
+                  throw new IOException("Please enter a folder name");
+            }
+
+            File canonicalConfigDirectory = configDirectory.getCanonicalFile();
+            if (!canonicalConfigDirectory.exists() && !canonicalConfigDirectory.mkdirs()) {
+                  throw new IOException("Could not create the config folder");
+            }
+            if (!canonicalConfigDirectory.isDirectory()) {
+                  throw new IOException("The config path is not a directory");
+            }
+
+            File configurationDirectory = new File(canonicalConfigDirectory, configurationName).getCanonicalFile();
+            if (!canonicalConfigDirectory.equals(configurationDirectory.getParentFile())) {
+                  throw new IOException("Configuration name must be a folder name, not a path");
+            }
+            if (configurationDirectory.exists()) {
+                  throw new IOException("Folder already exists");
+            }
+            if (!configurationDirectory.mkdir()) {
+                  throw new IOException("Could not create folder");
+            }
+            return configurationDirectory;
+      }
+
       static void save(File directory, Table<Integer, Integer, String> input,
                   Table<Integer, Integer, String> state, Table<Integer, Integer, String> output,
                   Table<Integer, String, String> descriptions,
                   Map<String, Table<Integer, Integer, String>> labOutputs,
-                  Map<String, Double> processVariables, String startDate, String trim, String draw)
+                  Map<String, Double> processVariables, String startDate)
                   throws IOException {
             if (directory == null || !directory.isDirectory()) {
                   throw new IOException("The save folder does not exist or is not a directory");
@@ -25,7 +92,7 @@ final class ConfigurationSaver {
             // Build and validate every derived table before creating any files, so an
             // invalid configuration cannot leave a partially saved folder behind.
             Table<Integer, Integer, String> processDescriptions = processDescriptions(descriptions);
-            Table<Integer, Integer, String> process = processConfiguration(processVariables, startDate, trim, draw);
+            Table<Integer, Integer, String> process = processConfiguration(processVariables, startDate);
             Table<Integer, Integer, String> labs = labConfiguration(labOutputs);
 
             write(directory, input, "input");
@@ -58,20 +125,19 @@ final class ConfigurationSaver {
       }
 
       private static Table<Integer, Integer, String> processConfiguration(Map<String, Double> variables,
-                  String startDate, String trim, String draw) throws IOException {
+                  String startDate) throws IOException {
             String[] headers = { "Start Date", "Process Period (sec)", "Analyzer 1 Period", "Lab Period (sec)",
                         "Analyzer 2 Period", "Added Settle Time (sec)", "Uncoupled Moves", "Isolated Moves",
-                        "Lab Offset (sec)", "Trim (ft)", "Draw" };
+                        "Lab Offset (sec)" };
             String[] keys = { null, "Process", "QCS", "Lab", "Pulpeye", "Settle", "Uncoupled", "Isolated",
-                        "LabOffset", null, null };
-            String[] directValues = { startDate, null, null, null, null, null, null, null, null, trim, draw };
+                        "LabOffset" };
 
             Table<Integer, Integer, String> result = TreeBasedTable.create();
             for (int row = 1; row <= headers.length; row++) {
                   result.put(row, 1, headers[row - 1]);
                   String key = keys[row - 1];
                   if (key == null) {
-                        result.put(row, 2, directValues[row - 1] == null ? "" : directValues[row - 1]);
+                        result.put(row, 2, startDate == null ? "" : startDate);
                   } else {
                         Double value = variables.get(key);
                         if (value == null) {
