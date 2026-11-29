@@ -4437,8 +4437,8 @@ public class Form extends javax.swing.JFrame {
     	    applyDefault(pulpField, "60");
     	    applyDefault(labField, "1000");
     	    applyDefault(labOffsetField, "0");
-    	    applyDefault(ucField, "5");
-    	    applyDefault(isolatedField, "5");
+    	    applyDefault(ucField, "0");
+    	    applyDefault(isolatedField, "0");
     	    applyDefault(settleField, "0");
 
             // Prepaes variables to be validated
@@ -4717,7 +4717,7 @@ public class Form extends javax.swing.JFrame {
             // Apply defaults before validating table entries.
             applyDefaultNames(processDescModel);
             applyTableDefault(processDescModel, 1, "0");
-            applyTableDefault(processDescModel, 2, "0");
+            applyTableDefault(processDescModel, 2, "1");
             applyTableDefault(processDescModel, 3, "0");
             int row = processDescModel.getRowCount();
             boolean multiple = true;
