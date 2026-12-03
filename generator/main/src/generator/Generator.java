@@ -1061,7 +1061,17 @@ public class Generator {
        * In Java, this was not possible so the remainder of this method has been
        * changed to ensure it arrived at the same result
        */
-      startDate = startDate + " 00:00:00";
+      // Normalize the starting timestamp before generating subsequent rows
+      DateTimeFormatter inputFormatter =
+          DateTimeFormatter.ofPattern("M/d/yy HH:mm:ss");
+
+      DateTimeFormatter outputFormatter =
+          DateTimeFormatter.ofPattern("MM/dd/yy HH:mm:ss");
+
+      startDate = LocalDateTime.parse(
+          startDate.trim() + " 00:00:00",
+          inputFormatter
+      ).format(outputFormatter);
       data.put(3, 1, startDate);
       /*
        * Parts of the below code was adapted from this tutorial (under sections 3, 4,
