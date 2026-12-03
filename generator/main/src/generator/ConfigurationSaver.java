@@ -108,7 +108,7 @@ final class ConfigurationSaver {
             ConfigurationCsv.write(new File(directory, name + ".csv"), table);
       }
 
-      private static Table<Integer, Integer, String> processDescriptions(
+      static Table<Integer, Integer, String> processDescriptions(
                   Table<Integer, String, String> descriptions) {
             Table<Integer, Integer, String> result = TreeBasedTable.create();
             result.put(1, 1, "Description");
@@ -124,7 +124,7 @@ final class ConfigurationSaver {
             return result;
       }
 
-      private static Table<Integer, Integer, String> processConfiguration(Map<String, Double> variables,
+      static Table<Integer, Integer, String> processConfiguration(Map<String, Double> variables,
                   String startDate) throws IOException {
             String[] headers = { "Start Date", "Process Period (sec)", "Analyzer 1 Period", "Lab Period (sec)",
                         "Analyzer 2 Period", "Added Settle Time (sec)", "Uncoupled Moves", "Isolated Moves",
@@ -149,7 +149,7 @@ final class ConfigurationSaver {
             return result;
       }
 
-      private static Table<Integer, Integer, String> labConfiguration(
+      static Table<Integer, Integer, String> labConfiguration(
                   Map<String, Table<Integer, Integer, String>> labOutputs) {
             Table<Integer, Integer, String> result = TreeBasedTable.create();
             int row = 1;

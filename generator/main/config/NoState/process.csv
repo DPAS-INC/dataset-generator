@@ -1,9 +1,9 @@
-Start Date,01/01/21
-Process Period (sec),5.0
-QCS Period (sec),60.0
-Lab Period (sec),1200.0
-PulpEye Period (sec),300.0
-Added Settle Time (sec),10000.0
-Uncoupled Moves,10.0
-Isolated Moves,0.0
-Lab Offset (sec),0.0
+Start Date,1/1/21
+Process Period (sec),5
+QCS Period (sec),60
+Lab Period (sec),1200
+PulpEye Period (sec),300
+Added Settle Time (sec),10000
+Uncoupled Moves,10
+Isolated Moves,20
+Lab Offset (sec),0
