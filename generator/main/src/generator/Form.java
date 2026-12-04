@@ -5410,6 +5410,9 @@ public class Form extends javax.swing.JFrame {
             int directionIdx = Integer.parseInt(labModel.getValueAt(row, 8).toString().trim());
             String asymptote = labModel.getValueAt(row, 4).toString().trim();
             String slope = labModel.getValueAt(row, 6).toString().trim();
+            Object weightValue = labModel.getValueAt(row, 3);
+
+            String weight = weightValue == null ? "" : weightValue.toString().trim();
 
             // Use the configured range of the variable feeding this curve.
             String inMin = "";
@@ -5447,6 +5450,7 @@ public class Form extends javax.swing.JFrame {
             OutputShapeEditorPanel editorPanel = new OutputShapeEditorPanel(
                         modelIdx, orderVal, shapeIdx, directionIdx,
                         asymptote, slope, inMin, inMax, outMin, outMax);
+            editorPanel.setWeightText(weight);
 
             javax.swing.JDialog shapeDialog = new javax.swing.JDialog(this,
                         "Output Shape Editor — " + outputName + " / " + varName, true);
@@ -5466,14 +5470,29 @@ public class Form extends javax.swing.JFrame {
             applyButton.setMargin(new java.awt.Insets(6, 20, 6, 20));
             applyButton.setFocusPainted(false);
             applyButton.addActionListener(e -> {
-                  // Write modified values back into the table row
-                  labModel.setValueAt(editorPanel.getAsymptoteText(), row, 4);
-                  labModel.setValueAt(String.valueOf(editorPanel.getOrder()), row, 5);
-                  labModel.setValueAt(editorPanel.getSlopeText(), row, 6);
-                  labModel.setValueAt(String.valueOf(editorPanel.getModelIndex()), row, 7);
-                  labModel.setValueAt(String.valueOf(editorPanel.getDirectionIndex()), row, 8);
-                  labModel.setValueAt(String.valueOf(editorPanel.getShapeIndex()), row, 9);
-                  shapeDialog.dispose();
+                // Validate the modified weight before applying changes
+                String newWeight = editorPanel.getWeightText();
+                Double parsedWeight = Doubles.tryParse(newWeight);
+
+                if (parsedWeight == null || !Double.isFinite(parsedWeight)) {
+                    JOptionPane.showMessageDialog(
+                        shapeDialog,
+                        "Weight must be a valid number.",
+                        "Invalid Weight",
+                        JOptionPane.WARNING_MESSAGE
+                    );
+                    return;
+                }
+
+                // Write modified values back into the table row
+                labModel.setValueAt(newWeight, row, 3);
+                labModel.setValueAt(editorPanel.getAsymptoteText(), row, 4);
+                labModel.setValueAt(String.valueOf(editorPanel.getOrder()), row, 5);
+                labModel.setValueAt(editorPanel.getSlopeText(), row, 6);
+                labModel.setValueAt(String.valueOf(editorPanel.getModelIndex()), row, 7);
+                labModel.setValueAt(String.valueOf(editorPanel.getDirectionIndex()), row, 8);
+                labModel.setValueAt(String.valueOf(editorPanel.getShapeIndex()), row, 9);
+                shapeDialog.dispose();
             });
 
             javax.swing.JButton cancelButton = new javax.swing.JButton("Close");
