@@ -26,9 +26,12 @@ class ProcessConfigurationTest {
 
                         Table<Integer, Integer, String> table = read(processFile);
                         ProcessConfiguration.Values values = ProcessConfiguration.read(table);
+                        
+                        // NoState explicitly requires 20 isolated moves.
+                        double expectedIsolatedMoves = directory.getFileName().toString().equals("NoState") ? 20.0 : 0.0;
 
                         assertEquals(5.0, values.processPeriod(), directory.toString());
-                        assertEquals(0.0, values.isolatedMoves(), directory.toString());
+                        assertEquals(expectedIsolatedMoves, values.isolatedMoves(), directory.toString());
                         assertEquals(0.0, values.labOffset(), directory.toString());
                         assertFalse(table.column(1).containsValue("Trim (ft)"), directory.toString());
                         assertFalse(table.column(1).containsValue("Draw"), directory.toString());

@@ -15,6 +15,7 @@ public class OutputShapeEditorPanel extends JPanel {
     private JComboBox<String> directionBox;
     private JTextField asymptoteField;
     private JTextField slopeField;
+    private JTextField weightField;
     private JTextField inputMinField;
     private JTextField inputMaxField;
     private JTextField outputMinField;
@@ -255,6 +256,23 @@ public class OutputShapeEditorPanel extends JPanel {
             "Asymptote", asymptoteField = new JTextField("50"),
             "Slope",         slopeField     = new JTextField("2.2"),
             3);
+        
+        // Row 4: Weight
+        JLabel weightLabel = new JLabel("Weight:");
+        weightLabel.setFont(labelFont);
+
+        lc.gridx = 0;
+        lc.gridy = 4;
+        lc.gridwidth = 1;
+        topStrip.add(weightLabel, lc);
+
+        weightField = new JTextField("", 7);
+        weightField.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
+        fc.gridx = 1;
+        fc.gridy = 4;
+        fc.gridwidth = 1;
+        topStrip.add(weightField, fc);
 
         // Min/Max values are used for calculations but not displayed in the editor
         inputMinField = new JTextField("0");
@@ -568,5 +586,15 @@ public class OutputShapeEditorPanel extends JPanel {
     /** Returns the current Slope text (may be empty). */
     public String getSlopeText() {
         return slopeField.getText().trim();
+    }
+    
+    // Sets the existing weight from the selected lab row
+    public void setWeightText(String weight) {
+        weightField.setText(weight == null ? "" : weight);
+    }
+
+    // Returns the weight entered by the user
+    public String getWeightText() {
+        return weightField.getText().trim();
     }
 }

@@ -318,6 +318,8 @@ public class Form extends javax.swing.JFrame {
       private boolean stateDirty;
       private boolean outputDirty;
       private boolean labDirty;
+      // Stores the configuration before dataset generation
+      private ConfigurationSnapshot savedConfiguration;
 
       /*
        * This constructor initialises the components and variables of the class
@@ -4166,15 +4168,6 @@ public class Form extends javax.swing.JFrame {
             Table<Integer, Integer, String> tempState = TreeBasedTable.create();
             Table<Integer, Integer, String> tempOutput = TreeBasedTable.create();
             Table<Integer, Integer, String> tempLab = TreeBasedTable.create();
-            clear(processDescModel);
-            clear(inModel);
-            orderCount = 0;
-            clear(stateModel);
-            clear(valModel);
-            valModel.setColumnCount(1);
-            valCount = 1;
-            clear(outModel);
-            clear(labModel);
 
             try {
                   // Temporary data tables read the config data to make adding the data in UI
@@ -4189,129 +4182,14 @@ public class Form extends javax.swing.JFrame {
                   valPrinted = true;
                   loadStatusLabel.setVisible(true);
                   loadStatusLabel.setText("Preparing data, please wait...");
-                  // Process variables are resolved by header rather than row position. This
-                  // accepts legacy files, ignores old application-specific Trim/Draw rows,
-                  // and defaults generic settings that did not exist in older configurations.
-                  ProcessConfiguration.Values processConfig = ProcessConfiguration.read(tempProcess);
-                  dateField.setText(processConfig.startDate());
-                  processField.setText(wholeNumber(processConfig.processPeriod()));
-                  qcsField.setText(wholeNumber(processConfig.analyzer1Period()));
-                  labField.setText(wholeNumber(processConfig.labPeriod()));
-                  pulpField.setText(wholeNumber(processConfig.analyzer2Period()));
-                  settleField.setText(wholeNumber(processConfig.settleTime()));
-                  ucField.setText(wholeNumber(processConfig.uncoupledMoves()));
-                  isolatedField.setText(wholeNumber(processConfig.isolatedMoves()));
-                  labOffsetField.setText(wholeNumber(processConfig.labOffset()));
-                  // Data is placed into UI tables and dropdown boxes
-                  for (int i = 2; i <= tempDesc.columnKeySet().size(); i++) {
-                        insert(processDescModel,
-                                    new Object[] { tempDesc.get(1, i), tempDesc.get(2, i), tempDesc.get(3, i),
-                                                tempDesc.get(4, i) });
-                  }
-                  for (int i = 2; i <= tempInput.columnKeySet().size(); i++) {
-                        orderCount++;
-                        inOrderBox.addItem(orderCount + "");
-                        insert(inModel, new Object[] { tempInput.get(1, i), tempInput.get(2, i),
-                                    tempInput.get(6, i), tempInput.get(7, i), tempInput.get(9, i), tempInput.get(8, i),
-                                    tempInput.get(10, i),
-                                    tempInput.get(11, i), tempInput.get(12, i) });
-
-                  }
-                  if (!(tempInput.get(13, 1) == null)) {
-                        for (int i = 2; i <= tempInput.columnKeySet().size(); i++) {
-                              valModel.addColumn(tempInput.get(1, i));
-                        }
-                        for (int r = 13; r <= tempInput.rowKeySet().size(); r++) {
-                              Object[] list = new Object[valModel.getColumnCount()];
-                              list[0] = valCount;
-                              for (int i = 1; i < tempInput.columnKeySet().size(); i++) {
-                                    list[i] = "";
-                              }
-                              insert(valModel, list);
-                              valCount++;
-                        }
-                        for (int r = 13; r <= tempInput.rowKeySet().size(); r++) {
-                              for (int i = 2; i <= tempInput.columnKeySet().size(); i++) {
-                                    if (tempInput.get(r, i) == null)
-                                          tempInput.put(r, i, "");
-                                    valModel.setValueAt(tempInput.get(r, i), r - 13, i - 1);
-                              }
-                        }
-                  }
-                  for (int i = 2; i <= tempState.columnKeySet().size(); i++) {
-                        insert(stateModel, new Object[] { tempState.get(1, i), tempState.get(2, i),
-                                    tempState.get(6, i), tempState.get(8, i), tempState.get(7, i) });
-                  }
-                  for (int i = 2; i <= tempOutput.columnKeySet().size(); i++) {
-                        insert(outModel,
-                                    new Object[] { tempOutput.get(1, i), tempOutput.get(2, i), tempOutput.get(3, i),
-                                                tempOutput.get(5, i), tempOutput.get(4, i) });
-                  }
-                  output = tempOutput;
-                  // Lab output tables require specific preparation
-                  labOutputs.clear();
-                  for (int i = 2; i <= output.columnKeySet().size(); i++) {
-                        Table<Integer, Integer, String> t = TreeBasedTable.create();
-                        labOutputs.put(output.get(1, i), t);
-                  }
-                  for (String key : labOutputs.keySet()) {
-                        Table<Integer, Integer, String> table = labOutputs.get(key);
-                        // Below data labels form part of the DG-13a requirement (from Appendix D -
-                        // Requirements of the Project Report)
-                        table.put(1, 2, "Weight");
-                        table.put(1, 3, "Asymptote");
-                        table.put(1, 4, "Order");
-                        table.put(1, 5, "Slope");
-                        table.put(1, 6, "Gainmodel");
-                        table.put(1, 7, "Direction");
-                        table.put(1, 8, "Gainshape");
-                  }
-                  // Blank values are preferred to null values to prevent errors
-                  for (int r = 11; r <= tempLab.rowKeySet().size(); r++) {
-                        for (int i = 1; i <= tempLab.columnKeySet().size(); i++) {
-                              if (tempLab.get(r, i) == null)
-                                    tempLab.put(r, i, "");
-                        }
-                  }
-                  // Following block of code reads the data table for 'labOutputs.csv', which is
-                  // not in the final format
-                  int name = 1;
-                  boolean append = false;
-                  boolean error = false;
-                  for (int i = name + 1; i <= tempLab.rowKeySet().size(); i++) {
-                        if (append) {
-                              i++;
-                              append = false;
-                        }
-                        if (tempLab.get(i, 1).equals("") || tempLab.get(i, 1).equals("\"\"")) {
-                              name = i + 1;
-                              append = true;
-                              continue;
-                        }
-                        String key = tempLab.get(name, 1);
-                        String slope = tempLab.get(i, 5);
-                        String asymptote = tempLab.get(i, 3);
-                        String weight = tempLab.get(i, 2);
-                        // Some validations are applied here
-                        if (weight.isEmpty()) {
-                              loadStatusLabel.setText("Error in labOutputs.csv: Weight cannot be empty");
-                              error = true;
-                              break;
-                        } else if (Doubles.tryParse(weight) == null
-                                    || (!asymptote.isEmpty() && Doubles.tryParse(asymptote) == null)
-                                    ||
-                                    (!slope.isEmpty() && Doubles.tryParse(slope) == null)) {
-                              loadStatusLabel.setText(
-                                          "Error in labOutputs.csv: Asymptote and slope values must be a number");
-                              error = true;
-                              break;
-                        } else {
-                              insert(labModel, new Object[] { "", key, tempLab.get(i, 1),
-                                          weight, asymptote, tempLab.get(i, 4), slope,
-                                          tempLab.get(i, 6), tempLab.get(i, 7), tempLab.get(i, 8) });
-                        }
-                  }
-                  if (!error) {
+                  
+                  if (populateConfiguration(
+                          tempInput,
+                          tempProcess,
+                          tempDesc,
+                          tempState,
+                          tempOutput,
+                          tempLab)) {
                 	  // Remember the state variables from the successfully loaded state.csv
                 	  loadedStateVariables.clear();
                 	  loadedStateVariables.addAll(TableHeaders.stateVariableNames(tempState));
@@ -4323,6 +4201,153 @@ public class Form extends javax.swing.JFrame {
                   dialog("Error: " + e, "Load Error");
                   e.printStackTrace();
             }
+      }
+      
+      // Populates the GUI using supplied configuration tables
+      private boolean populateConfiguration(
+              Table<Integer, Integer, String> tempInput,
+              Table<Integer, Integer, String> tempProcess,
+              Table<Integer, Integer, String> tempDesc,
+              Table<Integer, Integer, String> tempState,
+              Table<Integer, Integer, String> tempOutput,
+              Table<Integer, Integer, String> tempLab)
+              throws IOException {
+
+    	  // Clear exiting GUI tables
+    	  clear(processDescModel);
+          clear(inModel);
+          orderCount = 0;
+          clear(stateModel);
+          clear(valModel);
+          valModel.setColumnCount(1);
+          valCount = 1;
+          clear(outModel);
+          clear(labModel);
+          
+          // Process variables are resolved by header rather than row position. This
+          // accepts legacy files, ignores old application-specific Trim/Draw rows,
+          // and defaults generic settings that did not exist in older configurations.
+          ProcessConfiguration.Values processConfig = ProcessConfiguration.read(tempProcess);
+          dateField.setText(processConfig.startDate());
+          processField.setText(wholeNumber(processConfig.processPeriod()));
+          qcsField.setText(wholeNumber(processConfig.analyzer1Period()));
+          labField.setText(wholeNumber(processConfig.labPeriod()));
+          pulpField.setText(wholeNumber(processConfig.analyzer2Period()));
+          settleField.setText(wholeNumber(processConfig.settleTime()));
+          ucField.setText(wholeNumber(processConfig.uncoupledMoves()));
+          isolatedField.setText(wholeNumber(processConfig.isolatedMoves()));
+          labOffsetField.setText(wholeNumber(processConfig.labOffset()));
+          // Data is placed into UI tables and dropdown boxes
+          for (int i = 2; i <= tempDesc.columnKeySet().size(); i++) {
+                insert(processDescModel,
+                            new Object[] { tempDesc.get(1, i), tempDesc.get(2, i), tempDesc.get(3, i),
+                                        tempDesc.get(4, i) });
+          }
+          for (int i = 2; i <= tempInput.columnKeySet().size(); i++) {
+                orderCount++;
+                inOrderBox.addItem(orderCount + "");
+                insert(inModel, new Object[] { tempInput.get(1, i), tempInput.get(2, i),
+                            tempInput.get(6, i), tempInput.get(7, i), tempInput.get(9, i), tempInput.get(8, i),
+                            tempInput.get(10, i),
+                            tempInput.get(11, i), tempInput.get(12, i) });
+
+          }
+          if (!(tempInput.get(13, 1) == null)) {
+                for (int i = 2; i <= tempInput.columnKeySet().size(); i++) {
+                      valModel.addColumn(tempInput.get(1, i));
+                }
+                for (int r = 13; r <= tempInput.rowKeySet().size(); r++) {
+                      Object[] list = new Object[valModel.getColumnCount()];
+                      list[0] = valCount;
+                      for (int i = 1; i < tempInput.columnKeySet().size(); i++) {
+                            list[i] = "";
+                      }
+                      insert(valModel, list);
+                      valCount++;
+                }
+                for (int r = 13; r <= tempInput.rowKeySet().size(); r++) {
+                      for (int i = 2; i <= tempInput.columnKeySet().size(); i++) {
+                            if (tempInput.get(r, i) == null)
+                                  tempInput.put(r, i, "");
+                            valModel.setValueAt(tempInput.get(r, i), r - 13, i - 1);
+                      }
+                }
+          }
+          for (int i = 2; i <= tempState.columnKeySet().size(); i++) {
+                insert(stateModel, new Object[] { tempState.get(1, i), tempState.get(2, i),
+                            tempState.get(6, i), tempState.get(8, i), tempState.get(7, i) });
+          }
+          for (int i = 2; i <= tempOutput.columnKeySet().size(); i++) {
+                insert(outModel,
+                            new Object[] { tempOutput.get(1, i), tempOutput.get(2, i), tempOutput.get(3, i),
+                                        tempOutput.get(5, i), tempOutput.get(4, i) });
+          }
+          output = tempOutput;
+          // Lab output tables require specific preparation
+          labOutputs.clear();
+          for (int i = 2; i <= output.columnKeySet().size(); i++) {
+                Table<Integer, Integer, String> t = TreeBasedTable.create();
+                labOutputs.put(output.get(1, i), t);
+          }
+          for (String key : labOutputs.keySet()) {
+                Table<Integer, Integer, String> table = labOutputs.get(key);
+                // Below data labels form part of the DG-13a requirement (from Appendix D -
+                // Requirements of the Project Report)
+                table.put(1, 2, "Weight");
+                table.put(1, 3, "Asymptote");
+                table.put(1, 4, "Order");
+                table.put(1, 5, "Slope");
+                table.put(1, 6, "Gainmodel");
+                table.put(1, 7, "Direction");
+                table.put(1, 8, "Gainshape");
+          }
+          // Blank values are preferred to null values to prevent errors
+          for (int r = 11; r <= tempLab.rowKeySet().size(); r++) {
+                for (int i = 1; i <= tempLab.columnKeySet().size(); i++) {
+                      if (tempLab.get(r, i) == null)
+                            tempLab.put(r, i, "");
+                }
+          }
+          // Following block of code reads the data table for 'labOutputs.csv', which is
+          // not in the final format
+          int name = 1;
+          boolean append = false;
+          boolean error = false;
+          for (int i = name + 1; i <= tempLab.rowKeySet().size(); i++) {
+                if (append) {
+                      i++;
+                      append = false;
+                }
+                if (tempLab.get(i, 1).equals("") || tempLab.get(i, 1).equals("\"\"")) {
+                      name = i + 1;
+                      append = true;
+                      continue;
+                }
+                String key = tempLab.get(name, 1);
+                String slope = tempLab.get(i, 5);
+                String asymptote = tempLab.get(i, 3);
+                String weight = tempLab.get(i, 2);
+                // Some validations are applied here
+                if (weight.isEmpty()) {
+                      loadStatusLabel.setText("Error in labOutputs.csv: Weight cannot be empty");
+                      error = true;
+                      break;
+                } else if (Doubles.tryParse(weight) == null
+                            || (!asymptote.isEmpty() && Doubles.tryParse(asymptote) == null)
+                            ||
+                            (!slope.isEmpty() && Doubles.tryParse(slope) == null)) {
+                      loadStatusLabel.setText(
+                                  "Error in labOutputs.csv: Asymptote and slope values must be a number");
+                      error = true;
+                      break;
+                } else {
+                      insert(labModel, new Object[] { "", key, tempLab.get(i, 1),
+                                  weight, asymptote, tempLab.get(i, 4), slope,
+                                  tempLab.get(i, 6), tempLab.get(i, 7), tempLab.get(i, 8) });
+                }
+          }
+
+          return !error;
       }
 
       private String wholeNumber(double value) {
@@ -4437,8 +4462,8 @@ public class Form extends javax.swing.JFrame {
     	    applyDefault(pulpField, "60");
     	    applyDefault(labField, "1000");
     	    applyDefault(labOffsetField, "0");
-    	    applyDefault(ucField, "5");
-    	    applyDefault(isolatedField, "5");
+    	    applyDefault(ucField, "0");
+    	    applyDefault(isolatedField, "0");
     	    applyDefault(settleField, "0");
 
             // Prepaes variables to be validated
@@ -4717,7 +4742,7 @@ public class Form extends javax.swing.JFrame {
             // Apply defaults before validating table entries.
             applyDefaultNames(processDescModel);
             applyTableDefault(processDescModel, 1, "0");
-            applyTableDefault(processDescModel, 2, "0");
+            applyTableDefault(processDescModel, 2, "1");
             applyTableDefault(processDescModel, 3, "0");
             int row = processDescModel.getRowCount();
             boolean multiple = true;
@@ -4874,8 +4899,8 @@ public class Form extends javax.swing.JFrame {
             applyDefaultNames(inModel);
             applyTableDefault(inModel, 2, "0"); // Noise
             applyTableDefault(inModel, 3, "0"); // MV Lag
-            applyTableDefault(inModel, 4, "100"); // Max
-            applyTableDefault(inModel, 5, "0"); // Min
+            applyTableDefault(inModel, 4, "0"); // Min
+            applyTableDefault(inModel, 5, "100"); // Max
             applyTableDefault(inModel, 6, String.valueOf(process)); // Sin Period
             applyTableDefault(inModel, 7, "0"); // Sin Amplitude
             int row = inModel.getRowCount();
@@ -5143,8 +5168,8 @@ public class Form extends javax.swing.JFrame {
             // Apply defaults before validating state variables.
             applyDefaultNames(stateModel);
             applyTableDefault(stateModel, 2, "0"); // Noise
-            applyTableDefault(stateModel, 3, "100"); // Max
-            applyTableDefault(stateModel, 4, "0"); // Min
+            applyTableDefault(stateModel, 3, "0"); // Min
+            applyTableDefault(stateModel, 4, "100"); // Max
             // Applies validation checks
             if (!checkEmpty(stateModel)) {
                   stateMessageLabel.setText("Fields cannot be empty");
@@ -5245,8 +5270,8 @@ public class Form extends javax.swing.JFrame {
             applyDefaultNames(outModel);
             applyTableDefault(outModel, 1, "default_description"); // Description
             applyTableDefault(outModel, 2, "0"); // Noise
-            applyTableDefault(outModel, 3, "1"); // Max
-            applyTableDefault(outModel, 4, "0"); // Min
+            applyTableDefault(outModel, 3, "0"); // Min
+            applyTableDefault(outModel, 4, "1"); // Max
             // Applies validation checks
             if (!checkEmpty(outModel)) {
                   outputMessageLabel.setText("Fields cannot be empty");
@@ -5385,6 +5410,9 @@ public class Form extends javax.swing.JFrame {
             int directionIdx = Integer.parseInt(labModel.getValueAt(row, 8).toString().trim());
             String asymptote = labModel.getValueAt(row, 4).toString().trim();
             String slope = labModel.getValueAt(row, 6).toString().trim();
+            Object weightValue = labModel.getValueAt(row, 3);
+
+            String weight = weightValue == null ? "" : weightValue.toString().trim();
 
             // Use the configured range of the variable feeding this curve.
             String inMin = "";
@@ -5422,6 +5450,7 @@ public class Form extends javax.swing.JFrame {
             OutputShapeEditorPanel editorPanel = new OutputShapeEditorPanel(
                         modelIdx, orderVal, shapeIdx, directionIdx,
                         asymptote, slope, inMin, inMax, outMin, outMax);
+            editorPanel.setWeightText(weight);
 
             javax.swing.JDialog shapeDialog = new javax.swing.JDialog(this,
                         "Output Shape Editor — " + outputName + " / " + varName, true);
@@ -5441,14 +5470,29 @@ public class Form extends javax.swing.JFrame {
             applyButton.setMargin(new java.awt.Insets(6, 20, 6, 20));
             applyButton.setFocusPainted(false);
             applyButton.addActionListener(e -> {
-                  // Write modified values back into the table row
-                  labModel.setValueAt(editorPanel.getAsymptoteText(), row, 4);
-                  labModel.setValueAt(String.valueOf(editorPanel.getOrder()), row, 5);
-                  labModel.setValueAt(editorPanel.getSlopeText(), row, 6);
-                  labModel.setValueAt(String.valueOf(editorPanel.getModelIndex()), row, 7);
-                  labModel.setValueAt(String.valueOf(editorPanel.getDirectionIndex()), row, 8);
-                  labModel.setValueAt(String.valueOf(editorPanel.getShapeIndex()), row, 9);
-                  shapeDialog.dispose();
+                // Validate the modified weight before applying changes
+                String newWeight = editorPanel.getWeightText();
+                Double parsedWeight = Doubles.tryParse(newWeight);
+
+                if (parsedWeight == null || !Double.isFinite(parsedWeight)) {
+                    JOptionPane.showMessageDialog(
+                        shapeDialog,
+                        "Weight must be a valid number.",
+                        "Invalid Weight",
+                        JOptionPane.WARNING_MESSAGE
+                    );
+                    return;
+                }
+
+                // Write modified values back into the table row
+                labModel.setValueAt(newWeight, row, 3);
+                labModel.setValueAt(editorPanel.getAsymptoteText(), row, 4);
+                labModel.setValueAt(String.valueOf(editorPanel.getOrder()), row, 5);
+                labModel.setValueAt(editorPanel.getSlopeText(), row, 6);
+                labModel.setValueAt(String.valueOf(editorPanel.getModelIndex()), row, 7);
+                labModel.setValueAt(String.valueOf(editorPanel.getDirectionIndex()), row, 8);
+                labModel.setValueAt(String.valueOf(editorPanel.getShapeIndex()), row, 9);
+                shapeDialog.dispose();
             });
 
             javax.swing.JButton cancelButton = new javax.swing.JButton("Close");
@@ -5729,7 +5773,122 @@ public class Form extends javax.swing.JFrame {
       }
 
       // The following set of methods are for the Generate Data page
+      
+      // Creates an independent copy of a configuration table
+      private <R extends Comparable<R>, C extends Comparable<C>, V>
+              Table<R, C, V> copyTable(Table<R, C, V> original) {
 
+          Table<R, C, V> copy = TreeBasedTable.create();
+          copy.putAll(original);
+
+          return copy;
+      }
+      
+      // Captures the current configuration before dataset generation
+      private ConfigurationSnapshot captureConfiguration() {
+
+          // Create an independent copy of each lab output table
+          LinkedHashMap<String, Table<Integer, Integer, String>>
+              labOutputsCopy = new LinkedHashMap<>();
+
+          for (String key : labOutputs.keySet()) {
+              labOutputsCopy.put(
+                  key,
+                  copyTable(labOutputs.get(key))
+              );
+          }
+
+          // Store independent copies of the configuration values
+          return new ConfigurationSnapshot(
+              new HashMap<>(processVariables),
+              startDate,
+              copyTable(desc),
+              copyTable(input),
+              copyTable(state),
+              copyTable(output),
+              labOutputsCopy,
+              new ArrayList<>(loadedStateVariables)
+          );
+      }
+      
+      // Restores the configuration retained before dataset generation
+      private void restoreConfiguration(ConfigurationSnapshot snapshot) throws IOException {
+          if (snapshot == null) {
+              throw new IOException("No saved configuration available");
+          }
+
+          // Restore the GUI using the existing configuration population logic
+          boolean restored = populateConfiguration(
+              copyTable(snapshot.input()),
+              ConfigurationSaver.processConfiguration(
+                  snapshot.processVariables(),
+                  snapshot.startDate()
+              ),
+              ConfigurationSaver.processDescriptions(snapshot.desc()),
+              copyTable(snapshot.state()),
+              copyTable(snapshot.output()),
+              ConfigurationSaver.labConfiguration(snapshot.labOutputs())
+          );
+
+          if (!restored) {
+              throw new IOException("Could not populate saved configuration");
+          }
+
+          // Restore the underlying submitted configuration values
+          processVariables = new HashMap<>(snapshot.processVariables());
+          startDate = snapshot.startDate();
+
+          desc = copyTable(snapshot.desc());
+          input = copyTable(snapshot.input());
+          state = copyTable(snapshot.state());
+          output = copyTable(snapshot.output());
+
+          // Restore each individual lab output table
+          labOutputs.clear();
+
+          for (String key : snapshot.labOutputs().keySet()) {
+              labOutputs.put(
+                  key,
+                  copyTable(snapshot.labOutputs().get(key))
+              );
+          }
+
+          // Restore the original state variable requirements
+          loadedStateVariables.clear();
+          loadedStateVariables.addAll(snapshot.loadedStateVariables());
+
+          // Restore the process period used during validation
+          process = processVariables.get("Process");
+
+          // Ensure validation columns match the restored input variables
+          syncValidationColumns();
+
+          // Restore configuration dependency flags
+          processSet = true;
+          processDescSet = true;
+          inputSet = true;
+          stateSet = true;
+          outputSet = true;
+
+          // Configuration values have already been submitted
+          processDirty = false;
+          processDescDirty = false;
+          inputDirty = false;
+          validationDirty = false;
+          stateDirty = false;
+          outputDirty = false;
+          labDirty = false;
+
+          valPrinted = true;
+          loaded = false;
+
+          // Inform the user that the configuration was recovered
+          loadStatusLabel.setVisible(true);
+          loadStatusLabel.setText(
+              "Previous configuration restored successfully."
+          );
+      }
+      
       /*
        * genButtonActionPerformed: Method when clicking on the Generate button
        * Method shell (not body) was auto-generated from the GUI builder
@@ -5778,6 +5937,8 @@ public class Form extends javax.swing.JFrame {
             }
 
             if (listTextArea.getText().isEmpty()) {
+            	  // Store configuration in case generation fails
+                 savedConfiguration = captureConfiguration();
                   // Generation can start
                   listTextArea.setVisible(false);
                   genButton.setVisible(false);
@@ -5811,7 +5972,7 @@ public class Form extends javax.swing.JFrame {
     	        this,
     	        "Dataset generation failed:\n" + error
     	            + "\n\nWould you like to restart or close the application?"
-    	            + "\nUnsaved configuration changes will be lost.",
+    	            + "\nRestart will attempt to restore your previous configuration.",
     	        "Generation Error",
     	        JOptionPane.DEFAULT_OPTION,
     	        JOptionPane.ERROR_MESSAGE,
@@ -5822,9 +5983,28 @@ public class Form extends javax.swing.JFrame {
 
     	    if (choice == 0) {
     	        Form newForm = new Form();
-    	        newForm.setVisible(true);
-    	        dispose();
-    	    } 
+
+    	        try {
+    	            if (savedConfiguration != null) {
+    	                newForm.restoreConfiguration(savedConfiguration);
+    	            }
+
+    	            newForm.setVisible(true);
+    	            dispose();
+
+    	        } catch (Exception e) {
+    	            e.printStackTrace();
+    	            newForm.dispose();
+
+    	            JOptionPane.showMessageDialog(
+    	                this,
+    	                "Could not restore the previous configuration:\n" + e
+    	                    + "\n\nThe original window will remain open.",
+    	                "Configuration Recovery Error",
+    	                JOptionPane.ERROR_MESSAGE
+    	            );
+    	        }
+    	    }
     	    else {
     	        System.exit(0);
     	    }
