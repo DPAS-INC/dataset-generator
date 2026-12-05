@@ -14,24 +14,43 @@ final class ConfigurationSaver {
 
       /** Finds the config folder beside the running application, independent of the launch directory. */
       static File applicationConfigDirectory() throws IOException {
-            File codeLocation;
+            File codeLocation = null;
             try {
                   codeLocation = new File(ConfigurationSaver.class.getProtectionDomain().getCodeSource()
                               .getLocation().toURI());
             } catch (Exception e) {
-                  throw new IOException("Could not locate the application folder", e);
+                  // Some launchers do not expose a usable CodeSource URL. The
+                  // classpath often still identifies the application JAR.
+                  String classPath = System.getProperty("java.class.path", "");
+                  if (!classPath.isBlank()) {
+                        String firstEntry = classPath.split(java.util.regex.Pattern.quote(File.pathSeparator), 2)[0];
+                        if (!firstEntry.isBlank()) {
+                              codeLocation = new File(firstEntry);
+                        }
+                  }
             }
             return findApplicationConfigDirectory(codeLocation, new File("."));
       }
 
       static File findApplicationConfigDirectory(File codeLocation, File workingDirectory) throws IOException {
-            File location = codeLocation.getCanonicalFile();
-            if (location.isFile()) {
+            File location = codeLocation == null ? null : codeLocation.getCanonicalFile();
+            if (location != null && location.isFile()) {
                   location = location.getParentFile();
             }
 
             // Covers IDE output (bin), Maven output (target/classes), and packaged JARs
             // (target/dataset-generator.jar).
+            for (int level = 0; location != null && level < 4; level++) {
+                  File candidate = new File(location, "config");
+                  if (candidate.isDirectory()) {
+                        return candidate.getCanonicalFile();
+                  }
+                  location = location.getParentFile();
+            }
+
+            // Also search the launch directory and its parents. This handles JAR
+            // launchers that do not expose their code location to the application.
+            location = workingDirectory.getCanonicalFile();
             for (int level = 0; location != null && level < 4; level++) {
                   File candidate = new File(location, "config");
                   if (candidate.isDirectory()) {

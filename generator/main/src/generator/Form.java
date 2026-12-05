@@ -79,6 +79,7 @@ public class Form extends javax.swing.JFrame {
       private javax.swing.JPanel inputConfig;
       private javax.swing.JLabel inputConfigLabel;
       private javax.swing.JButton inputDeleteButton;
+      private javax.swing.JButton inputRandomizeButton;
       private javax.swing.JButton processDescAddButton;
       private javax.swing.JButton processDescClearButton;
       private javax.swing.JPanel processDescConfig;
@@ -520,6 +521,7 @@ public class Form extends javax.swing.JFrame {
             inputSubmitButton = new javax.swing.JButton();
             inputDeleteButton = new javax.swing.JButton();
             inputClearButton = new javax.swing.JButton();
+            inputRandomizeButton = new javax.swing.JButton();
             inputScroll = new javax.swing.JScrollPane();
             inputTable = new javax.swing.JTable();
             inputMaxField = new javax.swing.JTextField();
@@ -1708,6 +1710,16 @@ public class Form extends javax.swing.JFrame {
                   }
             });
 
+            inputRandomizeButton.setBackground(new java.awt.Color(102, 102, 102));
+            inputRandomizeButton.setFont(new java.awt.Font("Segoe UI", 0, 14));
+            inputRandomizeButton.setForeground(new java.awt.Color(255, 255, 255));
+            inputRandomizeButton.setText("Randomize");
+            inputRandomizeButton.addActionListener(new java.awt.event.ActionListener() {
+                  public void actionPerformed(java.awt.event.ActionEvent evt) {
+                        inputRandomizeButtonActionPerformed();
+                  }
+            });
+
             inputTable.setBackground(new java.awt.Color(255, 255, 255));
             inputTable.setForeground(new java.awt.Color(0, 0, 0));
             inputTable.setModel(new javax.swing.table.DefaultTableModel(
@@ -1937,6 +1949,13 @@ public class Form extends javax.swing.JFrame {
                                                                                                 .addComponent(
                                                                                                             inputDeleteButton,
                                                                                                             javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                                                            95,
+                                                                                                            javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                                                                .addPreferredGap(
+                                                                                                            javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                                                                                .addComponent(
+                                                                                                            inputRandomizeButton,
+                                                                                                            javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                             107,
                                                                                                             javax.swing.GroupLayout.PREFERRED_SIZE))
                                                                                     .addGroup(inputConfigLayout
@@ -1983,6 +2002,11 @@ public class Form extends javax.swing.JFrame {
                                                                                                 39,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE)
                                                                                     .addComponent(inputDeleteButton,
+                                                                                                javax.swing.GroupLayout.Alignment.TRAILING,
+                                                                                                javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                                                39,
+                                                                                                javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                                                    .addComponent(inputRandomizeButton,
                                                                                                 javax.swing.GroupLayout.Alignment.TRAILING,
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                 39,
@@ -3010,7 +3034,8 @@ public class Form extends javax.swing.JFrame {
                         }) {
                   @Override
                   public boolean isCellEditable(int row, int column) {
-                        return column == 0; // Only Preview column is "editable" (for button click)
+                        // Preview is a button-style editor; Weight is directly editable.
+                        return column == 0 || column == 3;
                   }
             });
             labTable.setRowHeight(25);
@@ -4376,15 +4401,13 @@ public class Form extends javax.swing.JFrame {
 
       // read: Method for reading a CSV file into a data table given the data table
       // and file name
-      private void read(Table<Integer, Integer, String> table, String name) {
-            try {
-                  File baseDir = resolveLoadFolder();
-                  File file = new File(baseDir, name + ".csv");
-                  ConfigurationCsv.read(file, table);
-            } catch (Exception e) {
-                  loadMessageLabel.setText("Error, ensure a file named " + name + ".csv exists in the selected folder");
-                  e.printStackTrace();
+      private void read(Table<Integer, Integer, String> table, String name) throws IOException {
+            File baseDir = resolveLoadFolder();
+            File file = new File(baseDir, name + ".csv");
+            if (!file.isFile()) {
+                  throw new IOException("Missing configuration file: " + name + ".csv");
             }
+            ConfigurationCsv.read(file, table);
       }
 
       /*
@@ -4875,6 +4898,27 @@ public class Form extends javax.swing.JFrame {
        */
       private void inputDeleteButtonActionPerformed() {
             delete(inModel, inputTable);
+      }
+
+      /** Assigns a shuffled permutation of 1..N to the current input rows. */
+      private void inputRandomizeButtonActionPerformed() {
+            int rowCount = inModel.getRowCount();
+            List<Integer> orders = randomizedInputOrders(rowCount);
+            for (int row = 0; row < rowCount; row++) {
+                  inModel.setValueAt(Integer.toString(orders.get(row)), row, 8);
+            }
+            inputMessageLabel.setForeground(Color.black);
+            inputMessageLabel.setText(rowCount == 0 ? "Add inputs before randomizing" : "Input order randomized");
+            inputMessageLabel.setVisible(true);
+      }
+
+      static List<Integer> randomizedInputOrders(int inputCount) {
+            List<Integer> orders = new ArrayList<>();
+            for (int order = 1; order <= inputCount; order++) {
+                  orders.add(order);
+            }
+            Collections.shuffle(orders);
+            return orders;
       }
 
       /*
@@ -5641,37 +5685,7 @@ public class Form extends javax.swing.JFrame {
                         return;
                   }
             }
-            // The data tables are created
-            for (String key : labOutputs.keySet()) {
-                  Table<Integer, Integer, String> table = labOutputs.get(key);
-                  table.clear();
-                  // Below data labels form part of the DG-13a requirement (from Appendix D -
-                  // Requirements of the Project Report)
-                  table.put(1, 2, "");
-                  table.put(1, 2, "Weight");
-                  table.put(1, 3, "Asymptote");
-                  table.put(1, 4, "Order");
-                  table.put(1, 5, "Slope");
-                  table.put(1, 6, "Gainmodel");
-                  table.put(1, 7, "Direction");
-                  table.put(1, 8, "Gainshape");
-            }
-            for (int i = 0; i < labModel.getRowCount(); i++) {
-                  for (String key : labOutputs.keySet()) {
-                        if (key.equals(labModel.getValueAt(i, 1).toString())) {
-                              Table<Integer, Integer, String> table = labOutputs.get(key);
-                              int row = table.rowKeySet().size() + 1;
-                              table.put(row, 1, labModel.getValueAt(i, 2).toString().trim());
-                              table.put(row, 2, labModel.getValueAt(i, 3).toString().trim());
-                              table.put(row, 3, labModel.getValueAt(i, 4).toString().trim());
-                              table.put(row, 4, labModel.getValueAt(i, 5).toString().trim());
-                              table.put(row, 5, labModel.getValueAt(i, 6).toString().trim());
-                              table.put(row, 6, labModel.getValueAt(i, 7).toString().trim());
-                              table.put(row, 7, labModel.getValueAt(i, 8).toString().trim());
-                              table.put(row, 8, labModel.getValueAt(i, 9).toString().trim());
-                        }
-                  }
-            }
+            updateLabOutputTablesFromModel();
             // It is easier to do validations for each output name once they are in its own
             // table
             for (String key : labOutputs.keySet()) {
@@ -5704,6 +5718,36 @@ public class Form extends javax.swing.JFrame {
                   stateSet = true;
                   inputSet = true;
                   labDirty = false;
+            }
+      }
+
+      /** Copies the editable Lab Values table into the structure used by generation and saving. */
+      private void updateLabOutputTablesFromModel() {
+            for (String key : labOutputs.keySet()) {
+                  Table<Integer, Integer, String> table = labOutputs.get(key);
+                  table.clear();
+                  table.put(1, 2, "Weight");
+                  table.put(1, 3, "Asymptote");
+                  table.put(1, 4, "Order");
+                  table.put(1, 5, "Slope");
+                  table.put(1, 6, "Gainmodel");
+                  table.put(1, 7, "Direction");
+                  table.put(1, 8, "Gainshape");
+            }
+            for (int i = 0; i < labModel.getRowCount(); i++) {
+                  Object outputName = labModel.getValueAt(i, 1);
+                  if (outputName == null) {
+                        continue;
+                  }
+                  Table<Integer, Integer, String> table = labOutputs.get(outputName.toString());
+                  if (table == null) {
+                        continue;
+                  }
+                  int row = table.rowKeySet().size() + 1;
+                  for (int column = 1; column <= 8; column++) {
+                        Object value = labModel.getValueAt(i, column + 1);
+                        table.put(row, column, value == null ? "" : value.toString().trim());
+                  }
             }
       }
 
@@ -6138,6 +6182,11 @@ public class Form extends javax.swing.JFrame {
        */
       private void downloadFolderButtonActionPerformed() {
             try {
+                  if (labTable.isEditing() && !labTable.getCellEditor().stopCellEditing()) {
+                        infoLabel.setText("Finish editing the Lab Values table before saving");
+                        return;
+                  }
+                  updateLabOutputTablesFromModel();
                   String folderName = downloadField.getText().trim();
                   File configurationDirectory = ConfigurationSaver.createConfigurationDirectory(
                               ConfigurationSaver.applicationConfigDirectory(), folderName);

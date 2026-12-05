@@ -468,7 +468,13 @@ public class Generator {
          lastInRow = row;
 
          // Now move each input one at a time
+         List<Integer> isolatedInputOrder = new ArrayList<>();
          for (int inputIdx = 2; inputIdx < lastInCol; inputIdx++) {
+            isolatedInputOrder.add(inputIdx);
+         }
+         isolatedInputOrder.sort((left, right) -> Integer.compare(
+               Integer.parseInt(input.get(12, left)), Integer.parseInt(input.get(12, right))));
+         for (int inputIdx : isolatedInputOrder) {
             double min = Double.parseDouble(input.get(9, inputIdx));
             double max = Double.parseDouble(input.get(8, inputIdx));
             double avg = min + (max - min) / 2;

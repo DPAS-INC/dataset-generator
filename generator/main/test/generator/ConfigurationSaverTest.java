@@ -125,6 +125,58 @@ class ConfigurationSaverTest {
       }
 
       @Test
+      void savesAndReloadsInputExecutionOrder() throws IOException {
+            Path configDirectory = Files.createDirectory(tempDirectory.resolve("config"));
+            File savedDirectory = ConfigurationSaver.createConfigurationDirectory(
+                        configDirectory.toFile(), "Ordered Inputs");
+            Table<Integer, Integer, String> input = TreeBasedTable.create();
+            input.put(1, 1, "Inputs");
+            input.put(1, 2, "Input A");
+            input.put(12, 1, "Order");
+            input.put(12, 2, "3");
+
+            ConfigurationSaver.save(savedDirectory, input, table("State", "State"),
+                        table("Outputs", "Output"), TreeBasedTable.create(), new LinkedHashMap<>(),
+                        processSettings(), "10/29/26");
+
+            Table<Integer, Integer, String> reloadedInput = TreeBasedTable.create();
+            ConfigurationCsv.read(savedDirectory.toPath().resolve("input.csv").toFile(), reloadedInput);
+            assertEquals("3", reloadedInput.get(12, 2));
+      }
+
+      @Test
+      void savesAndReloadsDistinctInputAndOutputRangesWithoutReversingThem() throws IOException {
+            Table<Integer, Integer, String> input = TreeBasedTable.create();
+            input.put(1, 1, "Inputs");
+            input.put(1, 2, "Input A");
+            input.put(8, 1, "Max");
+            input.put(8, 2, "87");
+            input.put(9, 1, "Min");
+            input.put(9, 2, "13");
+
+            Table<Integer, Integer, String> output = TreeBasedTable.create();
+            output.put(1, 1, "Outputs");
+            output.put(1, 2, "Output A");
+            output.put(4, 1, "Max");
+            output.put(4, 2, "940");
+            output.put(5, 1, "Min");
+            output.put(5, 2, "160");
+
+            ConfigurationSaver.save(tempDirectory.toFile(), input, table("State", "State"), output,
+                        TreeBasedTable.create(), new LinkedHashMap<>(), processSettings(), "10/29/26");
+
+            Table<Integer, Integer, String> reloadedInput = TreeBasedTable.create();
+            ConfigurationCsv.read(tempDirectory.resolve("input.csv").toFile(), reloadedInput);
+            Table<Integer, Integer, String> reloadedOutput = TreeBasedTable.create();
+            ConfigurationCsv.read(tempDirectory.resolve("output.csv").toFile(), reloadedOutput);
+
+            assertEquals("13", reloadedInput.get(9, 2), "Input Min must remain Min after reload");
+            assertEquals("87", reloadedInput.get(8, 2), "Input Max must remain Max after reload");
+            assertEquals("160", reloadedOutput.get(5, 2), "Output Min must remain Min after reload");
+            assertEquals("940", reloadedOutput.get(4, 2), "Output Max must remain Max after reload");
+      }
+
+      @Test
       void locatesApplicationConfigWhenLaunchedFromRepositoryRoot() throws IOException {
             Path applicationDirectory = Files.createDirectories(tempDirectory.resolve("generator/main"));
             Path applicationConfig = Files.createDirectory(applicationDirectory.resolve("config"));
@@ -133,6 +185,15 @@ class ConfigurationSaverTest {
 
             File locatedConfig = ConfigurationSaver.findApplicationConfigDirectory(
                         compiledClasses.toFile(), tempDirectory.toFile());
+
+            assertEquals(applicationConfig.toFile().getCanonicalFile(), locatedConfig);
+      }
+
+      @Test
+      void locatesApplicationConfigWhenCodeLocationIsUnavailable() throws IOException {
+            Path applicationConfig = Files.createDirectory(tempDirectory.resolve("config"));
+
+            File locatedConfig = ConfigurationSaver.findApplicationConfigDirectory(null, tempDirectory.toFile());
 
             assertEquals(applicationConfig.toFile().getCanonicalFile(), locatedConfig);
       }
